@@ -1,13 +1,28 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BrandMark } from '../components/Brand'
 import { ShieldCheck, HardHat, Heart } from 'lucide-react'
+import { useApp } from '../lib/AppState'
+import { useIsMobile } from '../lib/useViewport'
 
 export default function Login() {
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
+  const { signIn, session } = useApp()
+
+  // Already signed in → bounce to the matching home.
+  useEffect(() => {
+    if (!session.role) return
+    if (session.role === 'supervisor') navigate(isMobile ? '/m' : '/dashboard', { replace: true })
+    else if (session.role === 'emergency') navigate(isMobile ? '/m/emergency' : '/emergency', { replace: true })
+    else if (session.role === 'worker') navigate('/m', { replace: true })
+  }, [session.role, isMobile, navigate])
 
   const enter = (role) => {
-    if (role === 'supervisor') navigate('/dashboard')
-    else navigate('/emergency')
+    signIn(role)
+    if (role === 'supervisor') navigate(isMobile ? '/m' : '/dashboard')
+    else if (role === 'emergency') navigate(isMobile ? '/m/emergency' : '/emergency')
+    else navigate('/m')
   }
 
   return (
@@ -39,12 +54,12 @@ export default function Login() {
               icon={<HardHat size={20} className="text-yellow-300" />}
               title="Worker (Mobile)"
               sub="Simple status + emergency button"
-              onClick={() => navigate('/m')}
+              onClick={() => enter('worker')}
             />
           </div>
 
           <p className="text-[11px] text-white/40 mt-5">
-            This is a UI/UX prototype. Sensor data is simulated locally — no IoT hardware required.
+            UI prototype with full local state. Sensor values are simulated; everything you add is saved to your browser.
           </p>
         </div>
       </div>

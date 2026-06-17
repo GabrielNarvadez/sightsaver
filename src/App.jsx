@@ -3,27 +3,63 @@ import { useIsMobile } from './lib/useViewport'
 import Login from './screens/Login'
 import MobileSupervisor from './screens/mobile/MobileSupervisor'
 import MobileEmergency from './screens/mobile/MobileEmergency'
+import MobileWorkers from './screens/mobile/MobileWorkers'
+import MobileAlerts from './screens/mobile/MobileAlerts'
+import MobileMore from './screens/mobile/MobileMore'
 import WebSupervisor from './screens/web/WebSupervisor'
 import WebEmergency from './screens/web/WebEmergency'
+import WorkersPage from './screens/web/WorkersPage'
+import WorkerDetailPage from './screens/web/WorkerDetailPage'
+import AlertsPage from './screens/web/AlertsPage'
+import SitesPage from './screens/web/SitesPage'
+import SettingsPage from './screens/web/SettingsPage'
+import MonitoringPage from './screens/web/MonitoringPage'
+import DevicesPage from './screens/web/DevicesPage'
+import ReportsPage from './screens/web/ReportsPage'
+
+const MOBILE_REDIRECTS = {
+  '/dashboard': '/m',
+  '/emergency': '/m/emergency',
+  '/workers': '/m/workers',
+  '/alerts': '/m/alerts',
+  '/settings': '/m/more',
+  '/sites': '/m/more',
+  '/devices': '/m/more',
+  '/reports': '/m/more',
+  '/monitoring': '/m'
+}
 
 export default function App() {
   const isMobile = useIsMobile()
   const { pathname } = useLocation()
 
-  // Auto-redirect web routes to mobile equivalents on small screens.
-  if (isMobile && pathname === '/dashboard') return <Navigate to="/m" replace />
-  if (isMobile && pathname === '/emergency') return <Navigate to="/m/emergency" replace />
+  if (isMobile && MOBILE_REDIRECTS[pathname]) return <Navigate to={MOBILE_REDIRECTS[pathname]} replace />
 
   return (
     <div className="min-h-screen">
       <Routes>
         <Route path="/" element={<Login />} />
+
+        {/* Web supervisor */}
         <Route path="/dashboard" element={<WebSupervisor />} />
+        <Route path="/monitoring" element={<MonitoringPage />} />
+        <Route path="/alerts" element={<AlertsPage />} />
+        <Route path="/workers" element={<WorkersPage />} />
+        <Route path="/workers/:id" element={<WorkerDetailPage />} />
+        <Route path="/sites" element={<SitesPage />} />
+        <Route path="/devices" element={<DevicesPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+
+        {/* Web emergency */}
         <Route path="/emergency" element={<WebEmergency />} />
 
-        {/* Mobile routes (rendered inside a centered phone-sized container on desktop for showcase) */}
+        {/* Mobile */}
         <Route path="/m" element={<MobileFrame><MobileSupervisor /></MobileFrame>} />
         <Route path="/m/emergency" element={<MobileFrame><MobileEmergency /></MobileFrame>} />
+        <Route path="/m/workers" element={<MobileFrame><MobileWorkers /></MobileFrame>} />
+        <Route path="/m/alerts" element={<MobileFrame><MobileAlerts /></MobileFrame>} />
+        <Route path="/m/more" element={<MobileFrame><MobileMore /></MobileFrame>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -31,7 +67,6 @@ export default function App() {
   )
 }
 
-// On desktop, wrap mobile views in a phone-sized container so they stay narrow.
 function MobileFrame({ children }) {
   const isMobile = useIsMobile()
   if (isMobile) return <>{children}</>
